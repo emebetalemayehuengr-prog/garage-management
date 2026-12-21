@@ -251,7 +251,8 @@ export function getAll(table) {
 }
 
 export function getById(table, id) {
-  return getAll(table).find((row) => row.id === id);
+  const numericId = Number(id);
+  return getAll(table).find((row) => row.id === numericId);
 }
 
 export async function create(table, item) {
@@ -277,7 +278,8 @@ export async function verifyPassword(plainPassword, hashedPassword) {
 export function update(table, id, updates) {
   return mutate(async () => {
     data[table] = data[table] || [];
-    const index = data[table].findIndex((row) => row.id === id);
+    const numericId = Number(id);
+    const index = data[table].findIndex((row) => row.id === numericId);
     if (index < 0) return null;
     data[table][index] = { ...data[table][index], ...updates };
     return data[table][index];
@@ -287,7 +289,8 @@ export function update(table, id, updates) {
 export function remove(table, id) {
   return mutate(async () => {
     data[table] = data[table] || [];
-    data[table] = data[table].filter((row) => row.id !== id);
+    const numericId = Number(id);
+    data[table] = data[table].filter((row) => row.id !== numericId);
     return true;
   });
 }

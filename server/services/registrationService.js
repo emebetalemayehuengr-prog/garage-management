@@ -39,14 +39,15 @@ export class RegistrationService {
     }
 
     // Validate plan exists
-    const plan = await subscriptionPlanRepository.getById(registrationData.planId);
+    const planIdNum = Number(registrationData.planId);
+    const plan = await subscriptionPlanRepository.getById(planIdNum);
     if (!plan || !plan.isActive) {
       throw new NotFoundError('Invalid or inactive subscription plan');
     }
 
     const registration = {
       ...registrationData,
-      planId: Number(registrationData.planId),
+      planId: planIdNum,
       planName: plan.name,
       planPrice: plan.price,
       status: 'pending_verification',
