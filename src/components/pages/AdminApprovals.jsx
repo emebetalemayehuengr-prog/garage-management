@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useGarage } from '../../context/GarageContext';
+import { api } from '../../utils/api';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -79,34 +80,12 @@ const AdminApprovals = () => {
     );
   }
 
-  const handleVerifyPayment = async (id) => {
-    setLoadingAction(id);
-    try {
-      const res = await fetch(`/api/v1/registrations/${id}/verify-payment`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Verification failed');
-      const updated = await res.json();
-      setRegistrationsLocal((prev) => prev.map((r) => (r.id === id ? updated : r)));
-    } catch (err) {
-      alert(err.message || 'Failed to verify payment');
-    } finally {
-      setLoadingAction(null);
-    }
-  };
-
   const handleApprove = async (id) => {
     if (!window.confirm('Approve this registration and create the customer account?')) return;
     setLoadingAction(id);
     try {
-      const res = await fetch(`/api/v1/registrations/${id}/status`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'approved' }),
-      });
-      if (!res.ok) throw new Error('Approval failed');
-      const updated = await res.json();
+      const res = await api.put(`/registrations/${id}/status`, { status: 'approved' });
+      const updated = res.data || res;
       setRegistrationsLocal((prev) => prev.map((r) => (r.id === id ? updated : r)));
     } catch (err) {
       alert(err.message || 'Failed to approve registration');
@@ -119,12 +98,8 @@ const AdminApprovals = () => {
     if (!window.confirm('Approve this registration, create the customer account, and send temporary login credentials via email?')) return;
     setLoadingAction(id);
     try {
-      const res = await fetch(`/api/v1/registrations/${id}/approve-and-send`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!res.ok) throw new Error('Approve and send failed');
-      const result = await res.json();
+      const res = await api.post(`/registrations/${id}/approve-and-send`);
+      const result = res.data || res;
       setRegistrationsLocal((prev) => prev.map((r) => (r.id === id ? result.registration : r)));
       alert(result.emailSent ? 'Approved! Temporary credentials sent via email.' : 'Approved! No pending email found to send.');
     } catch (err) {
@@ -139,13 +114,11 @@ const AdminApprovals = () => {
     if (reason === null) return;
     setLoadingAction(id);
     try {
-      const res = await fetch(`/api/v1/registrations/${id}/status`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'rejected', rejectionReason: reason }),
+      const res = await api.put(`/registrations/${id}/status`, {
+        status: 'rejected',
+        rejectionReason: reason,
       });
-      if (!res.ok) throw new Error('Rejection failed');
-      const updated = await res.json();
+      const updated = res.data || res;
       setRegistrationsLocal((prev) => prev.map((r) => (r.id === id ? updated : r)));
     } catch (err) {
       alert(err.message || 'Failed to reject registration');
@@ -320,20 +293,6 @@ const AdminApprovals = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      {reg.status === 'pending_verification' && (
-                        <button
-                          onClick={() => handleVerifyPayment(reg.id)}
-                          disabled={loadingAction === reg.id}
-                          className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded-lg transition disabled:opacity-50"
-                          title="Verify with Ethio Telecom"
-                        >
-                          {loadingAction === reg.id ? (
-                            <Clock className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <CheckCircle2 className="w-3 h-3" />
-                          )}
-                        </button>
-                      )}
                       {(reg.status === 'payment_verified' || reg.status === 'pending_admin_approval') && (
                         <>
                           <button
