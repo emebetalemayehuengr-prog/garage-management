@@ -8,6 +8,8 @@ import billingService from './billingService.js';
 import appointmentService from './appointmentService.js';
 import serviceRecordService from './serviceRecordService.js';
 import companyProfileService from './companyProfileService.js';
+import subscriptionPlanService from './subscriptionPlanService.js';
+import registrationService from './registrationService.js';
 
 export {
   authService,
@@ -20,6 +22,8 @@ export {
   appointmentService,
   serviceRecordService,
   companyProfileService,
+  subscriptionPlanService,
+  registrationService,
 };
 
 export default {
@@ -33,4 +37,6 @@ export default {
   appointmentService,
   serviceRecordService,
   companyProfileService,
+  subscriptionPlanService,
+  registrationService,
 };

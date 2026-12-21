@@ -50,6 +50,63 @@ const defaultData = {
   appointments: [],
   notifications: [],
   company_profiles: [],
+  subscription_plans: [
+    {
+      id: 1,
+      name: 'Basic',
+      description: 'Perfect for small garages getting started',
+      price: 500,
+      currency: 'ETB',
+      duration: 'monthly',
+      features: ['Up to 5 job cards', 'Up to 10 customers', 'Basic invoicing', 'Email support'],
+      limits: { maxCustomers: 10, maxJobCards: 5, maxMechanics: 1, maxVehicles: 20 },
+      isActive: true,
+      isPopular: false,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 2,
+      name: 'Pro',
+      description: 'For growing garages with multiple mechanics',
+      price: 1200,
+      currency: 'ETB',
+      duration: 'monthly',
+      features: ['Up to 25 job cards', 'Up to 50 customers', 'Advanced invoicing', 'Inventory management', 'Priority email support'],
+      limits: { maxCustomers: 50, maxJobCards: 25, maxMechanics: 3, maxVehicles: 100 },
+      isActive: true,
+      isPopular: true,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 3,
+      name: 'Enterprise',
+      description: 'For large garages with unlimited scale',
+      price: 2500,
+      currency: 'ETB',
+      duration: 'monthly',
+      features: ['Unlimited job cards', 'Unlimited customers', 'Advanced invoicing', 'Full inventory', 'Phone & email support', 'Multi-location'],
+      limits: { maxCustomers: -1, maxJobCards: -1, maxMechanics: -1, maxVehicles: -1 },
+      isActive: true,
+      isPopular: false,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  registration_requests: [],
+  subscription_history: [],
+  email_outbox: [],
+  audit_logs: [],
+  subscription_config: {
+    telebirr_recipient_name: '',
+    telebirr_recipient_phone: '',
+    receipt_validity_hours: 24,
+    max_receipt_age_hours: 24,
+    email_sender_name: 'GarageManager',
+    email_reply_to: 'support@garagemanager.com',
+    login_url: 'https://garage-management-1h9b.onrender.com/login',
+    support_url: 'https://garage-management-1h9b.onrender.com/support',
+    subscription_duration_days: 30,
+    grace_period_days: 7,
+  },
 };
 
 let data = clone(defaultData);
@@ -134,6 +191,23 @@ async function migrateData(source) {
 
   migrated.company_profiles = migrated.company_profiles || [];
   migrated.notifications = migrated.notifications || [];
+  migrated.subscription_plans = migrated.subscription_plans || [];
+  migrated.registration_requests = migrated.registration_requests || [];
+  migrated.subscription_history = migrated.subscription_history || [];
+  migrated.email_outbox = migrated.email_outbox || [];
+  migrated.audit_logs = migrated.audit_logs || [];
+  migrated.subscription_config = migrated.subscription_config || {
+    telebirr_recipient_name: '',
+    telebirr_recipient_phone: '',
+    receipt_validity_hours: 24,
+    max_receipt_age_hours: 24,
+    email_sender_name: 'GarageManager',
+    email_reply_to: 'support@garagemanager.com',
+    login_url: 'https://garage-management-1h9b.onrender.com/login',
+    support_url: 'https://garage-management-1h9b.onrender.com/support',
+    subscription_duration_days: 30,
+    grace_period_days: 7,
+  };
   for (const invoice of migrated.invoices || []) {
     if (invoice.printCount === undefined) {
       invoice.printCount = 0;

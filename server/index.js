@@ -32,6 +32,8 @@ import {
   appointmentService,
   serviceRecordService,
   companyProfileService,
+  subscriptionPlanService,
+  registrationService,
 } from './services/index.js';
 
 await initDatabase();
@@ -812,6 +814,137 @@ app.delete(
     logRequest(req, `delete appointment id=${req.params.id}`);
     const result = await appointmentService.deleteAppointment(Number(req.params.id));
     res.json(result);
+  })
+);
+
+// ============================================
+// Subscription Plans Routes
+// ============================================
+
+app.get(
+  '/api/v1/subscription-plans',
+  asyncHandler(async (req, res) => {
+    const plans = await subscriptionPlanService.getAllPlans();
+    res.json(plans);
+  })
+);
+
+app.get(
+  '/api/v1/subscription-plans/:id',
+  asyncHandler(async (req, res) => {
+    const plan = await subscriptionPlanService.getPlanById(Number(req.params.id));
+    res.json(plan);
+  })
+);
+
+app.post(
+  '/api/v1/subscription-plans',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const plan = await subscriptionPlanService.createPlan(req.body);
+    res.status(201).json(plan);
+  })
+);
+
+app.put(
+  '/api/v1/subscription-plans/:id',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const plan = await subscriptionPlanService.updatePlan(Number(req.params.id), req.body);
+    res.json(plan);
+  })
+);
+
+app.delete(
+  '/api/v1/subscription-plans/:id',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    await subscriptionPlanService.deletePlan(Number(req.params.id));
+    res.json({ message: 'Subscription plan deleted' });
+  })
+);
+
+// ============================================
+// Registration Routes
+// ============================================
+
+app.post(
+  '/api/v1/registrations',
+  asyncHandler(async (req, res) => {
+    const registration = await registrationService.createRegistration(req.body);
+    res.status(201).json(registration);
+  })
+);
+
+app.get(
+  '/api/v1/registrations',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const registrations = await registrationService.getAllRegistrations();
+    res.json(registrations);
+  })
+);
+
+app.get(
+  '/api/v1/registrations/stats',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const stats = await registrationService.getStats();
+    res.json(stats);
+  })
+);
+
+app.get(
+  '/api/v1/registrations/:id',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const registration = await registrationService.getRegistrationById(Number(req.params.id));
+    res.json(registration);
+  })
+);
+
+app.put(
+  '/api/v1/registrations/:id/status',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const { status, ...updates } = req.body;
+    const registration = await registrationService.updateRegistrationStatus(
+      Number(req.params.id),
+      status,
+      updates
+    );
+    res.json(registration);
+  })
+);
+
+app.post(
+  '/api/v1/registrations/:id/verify',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const { result } = req.body;
+    const registration = await registrationService.recordVerificationAttempt(
+      Number(req.params.id),
+      result
+    );
+    res.json(registration);
+  })
+);
+
+app.delete(
+  '/api/v1/registrations/:id',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    await registrationService.deleteRegistration(Number(req.params.id));
+    res.json({ message: 'Registration deleted' });
   })
 );
 

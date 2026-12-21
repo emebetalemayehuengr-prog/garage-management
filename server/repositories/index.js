@@ -7,6 +7,8 @@ import sparePartRepository from './sparePartRepository.js';
 import invoiceRepository from './invoiceRepository.js';
 import appointmentRepository from './appointmentRepository.js';
 import serviceRecordRepository from './serviceRecordRepository.js';
+import subscriptionPlanRepository from './subscriptionPlanRepository.js';
+import registrationRequestRepository from './registrationRequestRepository.js';
 
 export {
   userRepository,
@@ -17,7 +19,9 @@ export {
   sparePartRepository,
   invoiceRepository,
   appointmentRepository,
-  serviceRecordRepository
+  serviceRecordRepository,
+  subscriptionPlanRepository,
+  registrationRequestRepository
 };
 
 export default {
@@ -29,5 +33,7 @@ export default {
   sparePartRepository,
   invoiceRepository,
   appointmentRepository,
-  serviceRecordRepository
+  serviceRecordRepository,
+  subscriptionPlanRepository,
+  registrationRequestRepository
 };
