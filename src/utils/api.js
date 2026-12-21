@@ -1,6 +1,15 @@
 const normalizeApiBase = (value) => {
-  const base = (value || '/api/v1').replace(/\/+$/, '');
-  return base.endsWith('/api') ? `${base}/v1` : base;
+  let base = (value || '/api/v1').replace(/\/+$/, '');
+  // If base already ends with /api/v1, keep it as-is to avoid double prefix
+  if (base.endsWith('/api/v1')) {
+    return base;
+  }
+  // If base ends with /api, append /v1
+  if (base.endsWith('/api')) {
+    return `${base}/v1`;
+  }
+  // Otherwise append /api/v1
+  return `${base}/api/v1`;
 };
 
 const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL);
