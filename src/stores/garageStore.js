@@ -20,6 +20,7 @@ export const useGarageStore = create((set) => ({
   invoices: [],
   serviceRecords: [],
   users: [],
+  registrations: [],
   notifications: [],
   companyProfile: null,
   isLoading: true,
@@ -34,6 +35,7 @@ export const useGarageStore = create((set) => ({
   setInvoices: (invoices) => set({ invoices }),
   setServiceRecords: (serviceRecords) => set({ serviceRecords }),
   setUsers: (users) => set({ users }),
+  setRegistrations: (registrations) => set({ registrations }),
   setNotifications: (notifications) => set({ notifications }),
   setCompanyProfile: (companyProfile) => set({ companyProfile }),
   setLoading: (isLoading) => set({ isLoading }),
@@ -66,12 +68,15 @@ export const useGarageStore = create((set) => ({
         role === 'owner' || role === 'admin'
           ? getAllowedData('/company-profile')
           : Promise.resolve(null),
+        role === 'owner' || role === 'admin'
+          ? getAllowedData('/registrations')
+          : Promise.resolve([]),
       ]);
 
       const [customers, vehicles, jobCards] = batch1;
       const [mechanics, spareParts, invoices] = batch2;
       const [appointments, serviceRecords, users] = batch3;
-      const [notifications, companyProfile] = batch4;
+      const [notifications, companyProfile, registrations] = batch4;
 
       set({
         customers,
@@ -83,6 +88,7 @@ export const useGarageStore = create((set) => ({
         appointments,
         serviceRecords,
         users,
+        registrations,
         notifications,
         companyProfile,
         isLoading: false,
