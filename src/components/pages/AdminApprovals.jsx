@@ -293,7 +293,7 @@ const AdminApprovals = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      {(reg.status === 'payment_verified' || reg.status === 'pending_admin_approval') && (
+                      {(reg.status === 'pending_verification' || reg.status === 'payment_verified' || reg.status === 'pending_admin_approval') && (
                         <>
                           <button
                             onClick={() => handleApprove(reg.id)}
