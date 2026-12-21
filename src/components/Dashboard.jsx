@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Crown,
   CreditCard,
+  Mail,
 } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -34,6 +35,7 @@ const Appointments = lazy(() => import('./pages/Appointments'));
 const Reports = lazy(() => import('./pages/Reports'));
 const UserManagement = lazy(() => import('./pages/UserManagement'));
 const AdminApprovals = lazy(() => import('./pages/AdminApprovals'));
+const EmailOutbox = lazy(() => import('./pages/EmailOutbox'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const CompanyProfile = lazy(() => import('./pages/CompanyProfile'));
 
@@ -64,6 +66,7 @@ const allNavigationItems = [
   { id: 'reports', label: 'Reports', icon: BarChart3, roles: ['owner', 'admin'] },
   { id: 'users', label: 'User Management', icon: Settings, roles: ['owner', 'admin'] },
   { id: 'approvals', label: 'Approvals', icon: Shield, roles: ['owner', 'admin'] },
+  { id: 'email-outbox', label: 'Email Outbox', icon: Mail, roles: ['owner', 'admin'] },
   { id: 'pricing', label: 'Subscription', icon: CreditCard, roles: ['owner', 'admin'] },
   { id: 'company-profile', label: 'Company Profile', icon: Settings, roles: ['owner'] },
 ];
@@ -123,6 +126,9 @@ const Dashboard = ({ currentUser, onLogout }) => {
         break;
       case 'approvals':
         pageContent = <AdminApprovals />;
+        break;
+      case 'email-outbox':
+        pageContent = <EmailOutbox />;
         break;
       case 'pricing':
         pageContent = <Pricing />;
