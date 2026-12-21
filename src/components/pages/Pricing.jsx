@@ -477,6 +477,7 @@ const Pricing = () => {
       <RegistrationModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
+        preselectedPlanId={selectedPlan?.id}
         onSuccess={() => {
           setModalOpen(false);
           setSelectedPlan(null);
