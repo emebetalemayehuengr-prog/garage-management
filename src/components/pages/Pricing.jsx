@@ -74,7 +74,7 @@ const EditPlanModal = ({ isOpen, onClose, plan, onSave }) => {
         .map((f) => f.trim())
         .filter(Boolean);
 
-      const updated = await api.put(`/api/v1/subscription-plans/${plan.id}`, {
+      const updated = await api.put(`/subscription-plans/${plan.id}`, {
         name: formData.name,
         description: formData.description,
         price: parseInt(formData.price, 10) || 0,
