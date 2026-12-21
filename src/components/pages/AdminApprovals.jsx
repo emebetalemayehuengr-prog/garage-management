@@ -36,7 +36,7 @@ const AdminApprovals = () => {
     setRegistrations,
   } = useGarage();
 
-  const canManage = hasRole('admin') || hasRole('owner');
+  const canManage = hasRole('admin');
 
   const [registrations, setRegistrationsLocal] = useState(apiRegistrations);
   const [filterStatus, setFilterStatus] = useState('all');

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useGarage } from '../../context/GarageContext';
-import { RefreshCw, Mail, Send, Clock, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
+import { RefreshCw, Mail, Send } from 'lucide-react';
 
 const STATUS_COLORS = {
   pending: 'bg-amber-100 text-amber-700',
@@ -16,11 +16,13 @@ const EmailOutbox = () => {
     setEmails,
   } = useGarage();
 
-  const canManage = hasRole('admin') || hasRole('owner');
+  const canManage = hasRole('admin');
 
   const [emails, setEmailsLocal] = useState(apiEmails);
   const [filterStatus, setFilterStatus] = useState('all');
-  const [sending, setSending] = new Set();
+  const [sendingId, setSendingId] = useState(null);
+
+  const isSending = (id) => sendingId === id;
 
   useEffect(() => {
     setEmailsLocal(apiEmails);
@@ -43,7 +45,7 @@ const EmailOutbox = () => {
   }
 
   const handleSendAll = async () => {
-    setSending((prev) => new Set([...prev, 'all']));
+    setSendingId('all');
     try {
       const res = await fetch('/api/v1/email-outbox/send-all', {
         method: 'POST',
@@ -60,16 +62,12 @@ const EmailOutbox = () => {
     } catch (err) {
       alert(err.message || 'Failed to send emails');
     } finally {
-      setSending((prev) => {
-        const next = new Set(prev);
-        next.delete('all');
-        return next;
-      });
+      setSendingId(null);
     }
   };
 
   const handleSend = async (id) => {
-    setSending((prev) => new Set([...prev, id]));
+    setSendingId(id);
     try {
       const res = await fetch(`/api/v1/email-outbox/${id}/send`, {
         method: 'POST',
@@ -82,16 +80,12 @@ const EmailOutbox = () => {
     } catch (err) {
       alert(err.message || 'Failed to send email');
     } finally {
-      setSending((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
+      setSendingId(null);
     }
   };
 
   const handleRetry = async (id) => {
-    setSending((prev) => new Set([...prev, id]));
+    setSendingId(id);
     try {
       const res = await fetch(`/api/v1/email-outbox/${id}/retry`, {
         method: 'POST',
@@ -104,11 +98,7 @@ const EmailOutbox = () => {
     } catch (err) {
       alert(err.message || 'Failed to retry email');
     } finally {
-      setSending((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
+      setSendingId(null);
     }
   };
 
@@ -124,10 +114,10 @@ const EmailOutbox = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handleSendAll}
-            disabled={sending.has('all') || filtered.every((e) => e.status !== 'pending')}
+            disabled={isSending('all') || filtered.every((e) => e.status !== 'pending')}
             className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {sending.has('all') ? (
+            {isSending('all') ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
             ) : (
               <Send className="w-4 h-4" />
@@ -187,10 +177,10 @@ const EmailOutbox = () => {
                       {email.status === 'pending' && (
                         <button
                           onClick={() => handleSend(email.id)}
-                          disabled={sending.has(email.id)}
+                          disabled={isSending(email.id)}
                           className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded-lg transition disabled:opacity-50"
                         >
-                          {sending.has(email.id) ? (
+                          {isSending(email.id) ? (
                             <RefreshCw className="w-3 h-3 animate-spin" />
                           ) : (
                             <Send className="w-3 h-3" />
@@ -200,7 +190,7 @@ const EmailOutbox = () => {
                       {email.status === 'failed' && (
                         <button
                           onClick={() => handleRetry(email.id)}
-                          disabled={sending.has(email.id)}
+                          disabled={isSending(email.id)}
                           className="px-2 py-1 text-xs text-amber-600 hover:bg-amber-50 rounded-lg transition disabled:opacity-50"
                         >
                           Retry

@@ -66,8 +66,8 @@ const allNavigationItems = [
   },
   { id: 'reports', label: 'Reports', icon: BarChart3, roles: ['owner', 'admin'] },
   { id: 'users', label: 'User Management', icon: Settings, roles: ['owner', 'admin'] },
-  { id: 'approvals', label: 'Approvals', icon: ShieldAlert, roles: ['owner', 'admin'] },
-  { id: 'email-outbox', label: 'Email Outbox', icon: Mail, roles: ['owner', 'admin'] },
+  { id: 'approvals', label: 'Approvals', icon: ShieldAlert, roles: ['admin'] },
+  { id: 'email-outbox', label: 'Email Outbox', icon: Mail, roles: ['admin'] },
   { id: 'pricing', label: 'Subscription', icon: CreditCard, roles: ['owner', 'admin'] },
   { id: 'company-profile', label: 'Company Profile', icon: Settings, roles: ['owner'] },
 ];
