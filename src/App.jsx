@@ -26,10 +26,13 @@ const AppContent = () => {
       {showRegister ? (
         <RegistrationModal
           isOpen={showRegister}
-          onClose={() => setShowRegister(false)}
-          onSuccess={() => {
+          onClose={() => {
             setShowRegister(false);
             setShowLogin(true);
+          }}
+          onSuccess={() => {
+            // Keep modal open to show registration confirmation.
+            // User dismisses via the Done button (onClose above).
           }}
         />
       ) : showLogin ? (
