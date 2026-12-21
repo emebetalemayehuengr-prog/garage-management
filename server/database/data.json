@@ -1,0 +1,57 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Owner",
+      "username": "owner",
+      "password": "$2b$10$ZA9.b9Ho6lGgs6YI/naH8Obs8i8YzmrR6hGsLvRMTpKzPZQHxU1fy",
+      "role": "owner",
+      "status": "available"
+    },
+    {
+      "id": 2,
+      "name": "Admin User",
+      "username": "admin",
+      "password": "$2b$10$aTAn1Wyo4Fw0KScfaao2O.er61Yu.EGFL2dwXwj5UrVGBPvtsCQSy",
+      "role": "admin",
+      "status": "available"
+    },
+    {
+      "id": 3,
+      "name": "John Smith",
+      "username": "mechanic",
+      "password": "$2b$10$J9Q24rOBzYCXbYYp1LaKZusLOC8M2z0TKFwI0.1bkgz1kTvdQaqEq",
+      "role": "mechanic",
+      "status": "available",
+      "ownerId": 1,
+      "mechanicId": 1788042534054
+    }
+  ],
+  "customers": [
+    {
+      "name": "Abebe belew",
+      "phone": "78980987",
+      "email": "kamarara@gmail.com",
+      "address": "A.A",
+      "id": 1787927102583
+    }
+  ],
+  "vehicles": [],
+  "job_cards": [],
+  "mechanics": [
+    {
+      "id": 1788042534054,
+      "name": "John Smith",
+      "specialization": "General",
+      "status": "available",
+      "photo": "",
+      "ownerId": 1,
+      "userId": 3,
+      "createdAt": "2026-08-29T22:28:54.055Z"
+    }
+  ],
+  "spare_parts": [],
+  "invoices": [],
+  "service_records": [],
+  "appointments": []
+}
