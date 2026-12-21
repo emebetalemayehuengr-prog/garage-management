@@ -265,7 +265,9 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess, preselectedPlanId }) =>
                           receiptLink: parsed.receiptUrl || parsed.transactionReference || '',
                         }));
                         if (!parsed.receiptUrl) {
-                          setError('Receipt parsed from SMS. Our team will verify against the official Ethio Telecom service.');
+                          setError(
+                            'Receipt parsed from SMS. Our team will verify against the official Ethio Telecom service.'
+                          );
                         }
                       }}
                     />

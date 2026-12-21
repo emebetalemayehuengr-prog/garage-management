@@ -11,7 +11,6 @@ const ReceiptParser = ({ onReceiptParsed, initialValue = '' }) => {
     setParsing(true);
     setError(null);
 
-    // Simulate parsing delay for UX
     setTimeout(() => {
       const result = parseTelebirrInput(input);
       if (result.error) {
@@ -44,41 +43,31 @@ const ReceiptParser = ({ onReceiptParsed, initialValue = '' }) => {
     }
   };
 
-  if (!value.trim()) {
-    return (
-      <div className="bg-white border border-gray-200 rounded-xl p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Clipboard className="w-5 h-5 text-blue-600" />
-          <h3 className="text-sm font-bold text-gray-900">Receipt Evidence</h3>
-        </div>
-        <p className="text-sm text-gray-600 mb-4">
-          Paste your Telebirr receipt URL or SMS confirmation here for verification.
-        </p>
-        <textarea
-          value={value}
-          onChange={handleChange}
-          rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-          placeholder="https://transactioninfo.ethiotelecom.et/receipt/XXXX or SMS confirmation message..."
-        />
-        <div className="flex gap-2 mt-3">
-          <button
-            onClick={handlePaste}
-            className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2"
-          >
-            <Clipboard className="w-4 h-4" />
-            Paste from clipboard
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6">
+      {/* Always-visible input section */}
       <div className="flex items-center gap-3 mb-4">
-        <FileText className="w-5 h-5 text-blue-600" />
-        <h3 className="text-sm font-bold text-gray-900">Parsed Receipt Details</h3>
+        <Clipboard className="w-5 h-5 text-blue-600" />
+        <h3 className="text-sm font-bold text-gray-900">Receipt Evidence</h3>
+      </div>
+      <p className="text-sm text-gray-600 mb-3">
+        Paste your Telebirr receipt URL or SMS confirmation here for verification.
+      </p>
+      <textarea
+        value={value}
+        onChange={handleChange}
+        rows={4}
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none mb-3"
+        placeholder="https://transactioninfo.ethiotelecom.et/receipt/XXXX or SMS confirmation message..."
+      />
+      <div className="flex gap-2 mb-4">
+        <button
+          onClick={handlePaste}
+          className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition flex items-center justify-center gap-2"
+        >
+          <Clipboard className="w-4 h-4" />
+          Paste from clipboard
+        </button>
       </div>
 
       {parsing ? (
@@ -87,12 +76,19 @@ const ReceiptParser = ({ onReceiptParsed, initialValue = '' }) => {
           <span className="ml-2 text-sm text-gray-600">Verifying receipt...</span>
         </div>
       ) : error ? (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2 mb-4">
           <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
           <span className="text-sm text-red-700">{error}</span>
         </div>
-      ) : parsed && (
+      ) : null}
+
+      {/* Parsed details (shown below input so input stays open for corrections) */}
+      {parsed && (
         <>
+          <div className="flex items-center gap-3 mb-4">
+            <FileText className="w-5 h-5 text-blue-600" />
+            <h3 className="text-sm font-bold text-gray-900">Parsed Receipt Details</h3>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div className="bg-gray-50 p-3 rounded-lg">
               <p className="text-xs font-medium text-gray-500 uppercase">Transaction Reference</p>
@@ -150,9 +146,7 @@ const ReceiptParser = ({ onReceiptParsed, initialValue = '' }) => {
   );
 };
 
-// Parse Telebirr SMS or receipt URL
 function parseTelebirrInput(input) {
-  // Try to extract transaction ID from receipt URL
   const urlMatch = input.match(/transactioninfo\.ethiotelecom\.et\/receipt\/([A-Za-z0-9]+)/);
   if (urlMatch) {
     return {
@@ -167,18 +161,11 @@ function parseTelebirrInput(input) {
     };
   }
 
-  // Try to parse SMS format
-  // Common Telebirr SMS: "You have received Birr 500.00 from XXX (09xxxxxxxx) on 2026-01-15 10:30:00. Ref: XXXXXXXX"
   const smsPatterns = [
-    // Amount
     /(?:Birr|ETB)\s*([\d,]+\.?\d*)/i,
-    // Reference
     /(?:Ref|Reference|TXN|Transaction)[:\s]*([A-Za-z0-9]{6,})/i,
-    // Phone
     /(\+?251\s?\d{9}|\d{10})/,
-    // Date
     /(\d{4}-\d{2}-\d{2}[\sT]\d{2}:\d{2}:\d{2})/,
-    // Recipient name
     /from\s+([A-Za-z\s]+?)\s*\(/i,
   ];
 
