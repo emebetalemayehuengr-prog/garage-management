@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useGarage } from '../../context/GarageContext';
 import { api } from '../../utils/api';
 import { formatETB } from '../../utils/format';
-import { Shield, Users, ClipboardList, Car, Package, Phone, Mail, Rocket, Check, Crown, Flame } from 'lucide-react';
+import { Shield, Users, ClipboardList, Car, Package, Phone, Mail, Rocket, Check, Crown } from 'lucide-react';
+import RegistrationModal from '../../components/RegistrationModal';
 
 const getFeatureIcon = (feature) => {
   const iconMap = {
@@ -26,9 +27,11 @@ const getFeatureIcon = (feature) => {
 
 const Pricing = () => {
   const { currentUser } = useGarage();
-  const [plans, setPlans] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const [plans, setPlans] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+const [modalOpen, setModalOpen] = useState(false);
+const [selectedPlan, setSelectedPlan] = useState(null);
 
   useEffect(() => {
     const loadPlans = async () => {
@@ -46,8 +49,8 @@ const Pricing = () => {
   }, []);
 
   const handleSelectPlan = (plan) => {
-    const event = new CustomEvent('plan-selected', { detail: plan });
-    window.dispatchEvent(event);
+    setSelectedPlan(plan);
+    setModalOpen(true);
   };
 
   if (loading) {
@@ -187,6 +190,15 @@ const Pricing = () => {
           </div>
         </div>
       </section>
+
+      <RegistrationModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSuccess={() => {
+          setModalOpen(false);
+          setSelectedPlan(null);
+        }}
+      />
     </div>
   );
 };
