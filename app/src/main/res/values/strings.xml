@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GarageMS</string>
+    <string name="app_full_name">Garage Management System</string>
+    <string name="landing_badge">Trusted by auto repair shops</string>
+    <string name="landing_headline">Run your garage on one dashboard</string>
+    <string name="landing_subtitle">Appointments, job cards, billing, inventory, and staff — manage the whole operation from your mobile device.</string>
+    <string name="action_sign_in">Sign In</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_logout">Logout</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_vehicles">Vehicles</string>
+    <string name="nav_job_cards">Job Cards</string>
+    <string name="nav_mechanics">Mechanics</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_billing">Billing</string>
+    <string name="nav_appointments">Appointments</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_users">User Management</string>
+    <string name="nav_company_profile">Company Profile</string>
+    <string name="cd_app_logo">GarageMS logo</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_notifications">View notifications</string>
+    <string name="cd_toggle_theme">Toggle dark or light theme</string>
+    <string name="cd_logout">Log out of account</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_print">Print or share document</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_sync_status">Webapp database sync settings</string>
+</resources>
