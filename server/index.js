@@ -246,6 +246,23 @@ app.post(
   })
 );
 
+app.post(
+  '/api/v1/auth/change-password',
+  authenticateToken,
+  asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      throw new ValidationError('Current password and new password are required');
+    }
+    const updatedUser = await authService.changePassword(
+      Number(req.user.id),
+      currentPassword,
+      newPassword
+    );
+    res.json(updatedUser);
+  })
+);
+
 console.log(`Starting server on port ${PORT}`);
 console.log(`Dist path: ${distPath}`);
 console.log(`Index path: ${indexPath}`);
@@ -931,6 +948,43 @@ app.put(
       ip: req.ip,
     });
     res.json(registration);
+  })
+);
+
+app.post(
+  '/api/v1/registrations/:id/approve-and-send',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const registration = await registrationService.updateRegistrationStatus(
+      Number(req.params.id),
+      'approved'
+    );
+
+    if (!registration.customerUserId) {
+      throw new ValidationError('No customer account was created for this registration');
+    }
+
+    // Send the queued welcome email with credentials
+    const emails = await emailService.getEmailOutbox();
+    const pendingEmail = emails.find(
+      (e) => e.to === registration.email && e.status === 'pending'
+    );
+
+    if (pendingEmail) {
+      await emailService.sendEmail(pendingEmail.id);
+    }
+
+    await logAudit({
+      actor: req.user,
+      action: 'registration.approve_and_send',
+      targetType: 'registration',
+      targetId: registration.id,
+      details: { customerUserId: registration.customerUserId },
+      ip: req.ip,
+    });
+
+    res.json({ registration, emailSent: !!pendingEmail });
   })
 );
 

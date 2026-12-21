@@ -20,6 +20,7 @@ const defaultData = {
       role: 'owner',
       status: 'available',
       ownerId: null,
+      forcePasswordChange: false,
     },
     {
       id: 2,
@@ -29,6 +30,7 @@ const defaultData = {
       role: 'admin',
       status: 'available',
       ownerId: null,
+      forcePasswordChange: false,
     },
     {
       id: 3,
@@ -155,6 +157,10 @@ async function migrateData(source) {
   for (const user of migrated.users || []) {
     if (user.password && !user.password.startsWith('$2')) {
       user.password = await hashPassword(user.password);
+      changed = true;
+    }
+    if (user.forcePasswordChange === undefined) {
+      user.forcePasswordChange = false;
       changed = true;
     }
   }

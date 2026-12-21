@@ -269,6 +269,7 @@ export class RegistrationService {
       email: registration.email,
       phone: registration.phoneNumber,
       status: 'active',
+      forcePasswordChange: true,
       createdAt: new Date().toISOString(),
     });
 

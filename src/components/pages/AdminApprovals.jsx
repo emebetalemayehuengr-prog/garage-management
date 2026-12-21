@@ -115,6 +115,25 @@ const AdminApprovals = () => {
     }
   };
 
+  const handleApproveAndSend = async (id) => {
+    if (!window.confirm('Approve this registration, create the customer account, and send temporary login credentials via email?')) return;
+    setLoadingAction(id);
+    try {
+      const res = await fetch(`/api/v1/registrations/${id}/approve-and-send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) throw new Error('Approve and send failed');
+      const result = await res.json();
+      setRegistrationsLocal((prev) => prev.map((r) => (r.id === id ? result.registration : r)));
+      alert(result.emailSent ? 'Approved! Temporary credentials sent via email.' : 'Approved! No pending email found to send.');
+    } catch (err) {
+      alert(err.message || 'Failed to approve and send credentials');
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
   const handleReject = async (id) => {
     const reason = window.prompt('Enter rejection reason:');
     if (reason === null) return;
@@ -316,14 +335,26 @@ const AdminApprovals = () => {
                         </button>
                       )}
                       {(reg.status === 'payment_verified' || reg.status === 'pending_admin_approval') && (
-                        <button
-                          onClick={() => handleApprove(reg.id)}
-                          disabled={loadingAction === reg.id}
-                          className="px-2 py-1 text-xs text-green-600 hover:bg-green-50 rounded-lg transition disabled:opacity-50"
-                          title="Approve"
-                        >
-                          Approve
-                        </button>
+                        <>
+                          <button
+                            onClick={() => handleApprove(reg.id)}
+                            disabled={loadingAction === reg.id}
+                            className="px-2 py-1 text-xs text-green-600 hover:bg-green-50 rounded-lg transition disabled:opacity-50"
+                            title="Approve"
+                          >
+                            Approve
+                          </button>
+                          {!reg.customerUserId && !reg.accountCreated && (
+                            <button
+                              onClick={() => handleApproveAndSend(reg.id)}
+                              disabled={loadingAction === reg.id}
+                              className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded-lg transition disabled:opacity-50"
+                              title="Approve & Send Credentials"
+                            >
+                              Approve & Send
+                            </button>
+                          )}
+                        </>
                       )}
                       {(reg.status === 'pending_verification' || reg.status === 'payment_verified' || reg.status === 'pending_admin_approval' || reg.status === 'verification_failed') && (
                         <button

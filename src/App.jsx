@@ -5,12 +5,17 @@ import Dashboard from './components/Dashboard';
 import Login from './components/Login';
 import Landing from './components/Landing';
 import RegistrationModal from './components/RegistrationModal';
+import ChangePassword from './components/pages/ChangePassword';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const AppContent = () => {
-  const { currentUser, logout } = useAuthStore();
+  const { currentUser, logout, forcePasswordChange } = useAuthStore();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
+
+  if (currentUser && forcePasswordChange) {
+    return <ChangePassword onComplete={() => useAuthStore.getState().setForcePasswordChange(false)} />;
+  }
 
   if (currentUser) {
     return <Dashboard currentUser={currentUser} onLogout={logout} />;

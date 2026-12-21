@@ -10,6 +10,7 @@ export const useAuth = () => {
     token: store.token,
     isLoading: store.isLoading,
     error: store.error,
+    forcePasswordChange: store.forcePasswordChange,
     login: store.login,
     logout: store.logout,
     hasRole: (role) => {

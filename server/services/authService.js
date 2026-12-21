@@ -37,7 +37,29 @@ export class AuthService {
       user: userWithoutPassword,
       token,
       expiresIn: '24h',
+      forcePasswordChange: user.forcePasswordChange === true,
     };
+  }
+
+  async changePassword(userId, currentPassword, newPassword) {
+    const user = db.getById('users', userId);
+    if (!user) {
+      throw new NotFoundError('User not found');
+    }
+
+    const isValidPassword = await verifyPassword(currentPassword, user.password);
+    if (!isValidPassword) {
+      throw new AuthenticationError('Current password is incorrect');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    const updatedUser = await db.update('users', userId, {
+      password: hashedPassword,
+      forcePasswordChange: false,
+    });
+
+    const { password, ...rest } = updatedUser;
+    return rest;
   }
 
   async getUserById(id) {
