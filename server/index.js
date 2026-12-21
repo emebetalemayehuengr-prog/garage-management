@@ -21,6 +21,7 @@ import {
 } from './middleware/auth.js';
 import { validate, sanitizeInput } from './middleware/validation.js';
 import { errorHandler, notFoundHandler, asyncHandler, ValidationError } from './middleware/errorHandler.js';
+import { logAudit } from './utils/audit.js';
 import {
   authService,
   customerService,

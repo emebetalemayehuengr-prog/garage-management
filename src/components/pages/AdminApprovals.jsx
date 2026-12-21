@@ -8,7 +8,7 @@ import {
   Copy,
   RefreshCw,
   Search,
-  Shield,
+  ShieldAlert,
   Trash2,
   User,
   Plus,
@@ -186,7 +186,7 @@ const AdminApprovals = () => {
           label="Pending Approval"
           value={stats.pending_admin_approval}
           color="purple"
-          icon={<Shield className="w-5 h-5" />}
+          icon={<ShieldAlert className="w-5 h-5" />}
         />
         <StatCard
           label="Approved"
