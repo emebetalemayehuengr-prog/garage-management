@@ -1,6 +1,7 @@
 import registrationRequestRepository from '../repositories/registrationRequestRepository.js';
 import subscriptionPlanRepository from '../repositories/subscriptionPlanRepository.js';
 import db from '../database/db.js';
+import { logAudit } from '../utils/audit.js';
 import {
   ConflictError,
   NotFoundError,

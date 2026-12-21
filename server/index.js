@@ -922,6 +922,14 @@ app.put(
       status,
       updates
     );
+    await logAudit({
+      actor: req.user,
+      action: `registration.${status}`,
+      targetType: 'registration',
+      targetId: registration.id,
+      details: { status, ...updates },
+      ip: req.ip,
+    });
     res.json(registration);
   })
 );
@@ -946,6 +954,14 @@ app.post(
   requireOwnerOrAdmin,
   asyncHandler(async (req, res) => {
     const registration = await registrationService.verifyPayment(Number(req.params.id));
+    await logAudit({
+      actor: req.user,
+      action: 'registration.verify_payment',
+      targetType: 'registration',
+      targetId: registration.id,
+      details: { paymentVerified: registration.paymentVerified, status: registration.status },
+      ip: req.ip,
+    });
     res.json(registration);
   })
 );
@@ -963,6 +979,14 @@ app.put(
       Number(req.params.id),
       planId
     );
+    await logAudit({
+      actor: req.user,
+      action: 'registration.change_plan',
+      targetType: 'registration',
+      targetId: registration.id,
+      details: { planId, previousPlanId: registration.previousPlanId },
+      ip: req.ip,
+    });
     res.json(registration);
   })
 );
@@ -1014,6 +1038,16 @@ app.post(
   asyncHandler(async (req, res) => {
     const email = await emailService.retryFailed(Number(req.params.id));
     res.json(email);
+  })
+);
+
+app.get(
+  '/api/v1/audit-logs',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const logs = await getAuditLogs();
+    res.json(logs);
   })
 );
 
