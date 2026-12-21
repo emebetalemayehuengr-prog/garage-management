@@ -21,14 +21,13 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess }) => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [planId, setPlanId] = useState('');
 
   useEffect(() => {
     if (isOpen && planId) {
       loadPlan(planId);
     }
   }, [isOpen, planId]);
-
-  const [planId, setPlanId] = useState('');
 
   const openWithPlan = (planData) => {
     setPlan(planData);
