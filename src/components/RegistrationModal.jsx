@@ -129,7 +129,7 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess, preselectedPlanId }) =>
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col m-4">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-bold text-gray-900">
-            {submitted ? 'Application Submitted' : 'New Subscription'}
+            {submitted ? 'Registration Confirmation' : 'New Subscription'}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
             <X className="w-6 h-6" />
@@ -139,19 +139,42 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess, preselectedPlanId }) =>
         <div className="overflow-y-auto p-6">
           {submitted ? (
             <div className="text-center py-10">
-              <Shield className="w-16 h-16 text-green-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Thank you!</h3>
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Shield className="w-8 h-8 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Registration Confirmation</h2>
               <p className="text-gray-600 mb-6">
-                Your subscription application has been submitted and is pending review. You will receive an email with your account credentials once approved.
+                Your subscription application has been submitted successfully.
               </p>
-              {plan && (
-                <div className="bg-blue-50 rounded-xl p-4 mb-6 text-left">
-                  <p className="text-sm font-medium text-gray-900 mb-1">Selected Plan</p>
-                  <p className="text-sm text-gray-600">{plan.name}</p>
-                  <p className="text-sm text-gray-600">{formatETB(plan.price)} / month</p>
+              <div className="bg-blue-50 rounded-xl p-5 mb-6 text-left border border-blue-100">
+                <p className="text-sm font-medium text-gray-900 uppercase tracking-wider mb-3">Submission Summary</p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Plan</span>
+                    <span className="font-medium">{plan?.name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Organization</span>
+                    <span className="font-medium">{formData.organizationName}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Owner</span>
+                    <span className="font-medium">{formData.fullName}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Email</span>
+                    <span className="font-medium">{formData.email}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Phone</span>
+                    <span className="font-medium">{formData.phoneNumber}</span>
+                  </div>
                 </div>
-              )}
-              <button onClick={onClose} className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                <p className="text-xs text-amber-600 mt-3">
+                  Your application is pending review. You will receive an email with your account credentials once approved.
+                </p>
+              </div>
+              <button onClick={onClose} className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
                 Done
               </button>
             </div>
