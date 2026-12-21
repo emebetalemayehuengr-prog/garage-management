@@ -34,6 +34,7 @@ import {
   companyProfileService,
   subscriptionPlanService,
   registrationService,
+  emailService,
 } from './services/index.js';
 
 await initDatabase();
@@ -955,6 +956,46 @@ app.delete(
   asyncHandler(async (req, res) => {
     await registrationService.deleteRegistration(Number(req.params.id));
     res.json({ message: 'Registration deleted' });
+  })
+);
+
+app.get(
+  '/api/v1/email-outbox',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const emails = await emailService.getEmailOutbox();
+    res.json(emails);
+  })
+);
+
+app.post(
+  '/api/v1/email-outbox/send-all',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const results = await emailService.sendAllPending();
+    res.json({ results });
+  })
+);
+
+app.post(
+  '/api/v1/email-outbox/:id/send',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const email = await emailService.sendEmail(Number(req.params.id));
+    res.json(email);
+  })
+);
+
+app.post(
+  '/api/v1/email-outbox/:id/retry',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const email = await emailService.retryFailed(Number(req.params.id));
+    res.json(email);
   })
 );
 

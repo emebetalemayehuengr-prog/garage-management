@@ -10,6 +10,7 @@ import serviceRecordService from './serviceRecordService.js';
 import companyProfileService from './companyProfileService.js';
 import subscriptionPlanService from './subscriptionPlanService.js';
 import registrationService from './registrationService.js';
+import emailService from './emailService.js';
 
 export {
   authService,
@@ -24,6 +25,7 @@ export {
   companyProfileService,
   subscriptionPlanService,
   registrationService,
+  emailService,
 };
 
 export default {
@@ -39,4 +41,5 @@ export default {
   companyProfileService,
   subscriptionPlanService,
   registrationService,
+  emailService,
 };
