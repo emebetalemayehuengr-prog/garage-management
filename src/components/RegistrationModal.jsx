@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
+import { formatETB } from '../utils/format';
 import { X, Mail, Shield, AlertTriangle, Loader2 } from 'lucide-react';
+import TelebirrPaymentInstructions from './TelebirrPaymentInstructions';
 
 const RegistrationModal = ({ isOpen, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -211,6 +213,14 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess }) => {
                     You can paste your Telebirr transaction receipt URL or SMS confirmation here. This will be verified by our team.
                   </p>
                 </div>
+
+                {plan && (
+                  <TelebirrPaymentInstructions
+                    amount={formatETB(plan.price)}
+                    onCopyNumber={() => setError('')}
+                    onCopyAmount={() => setError('')}
+                  />
+                )}
 
                 <div className="flex items-start gap-2">
                   <input
