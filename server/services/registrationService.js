@@ -133,6 +133,74 @@ export class RegistrationService {
     return registrationRequestRepository.update(id, updated);
   }
 
+  async verifyPayment(id) {
+    const registration = await registrationRequestRepository.getById(id);
+    if (!registration) {
+      throw new NotFoundError('Registration not found');
+    }
+
+    if (registration.paymentVerified) {
+      return registration;
+    }
+
+    const receiptUrl = registration.receiptLink;
+    if (!receiptUrl) {
+      throw new ValidationError('No receipt link provided for this registration');
+    }
+
+    // Extract transaction reference from receipt URL
+    const txnMatch = receiptUrl.match(/transactioninfo\.ethiotelecom\.et\/receipt\/([A-Za-z0-9]+)/);
+    if (!txnMatch) {
+      throw new ValidationError('Receipt link is not a valid Ethio Telecom receipt URL');
+    }
+
+    const transactionReference = txnMatch[1];
+
+    // Call Ethio Telecom receipt verification service
+    let verified = false;
+    let verifiedAmount = null;
+    let verifiedRecipient = null;
+    let verifiedDate = null;
+
+    try {
+      const response = await fetch(
+        `https://transactioninfo.ethiotelecom.et/receipt/${transactionReference}`,
+        { method: 'GET', headers: { Accept: 'application/json' } }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        verified = data.status === 'success' || data.verified === true;
+        verifiedAmount = data.amount || data.price || null;
+        verifiedRecipient = data.recipient || data.recipientName || null;
+        verifiedDate = data.date || data.transactionDate || null;
+      }
+    } catch {
+      // External service unreachable — mark as unverified, admin can manually verify
+      verified = false;
+    }
+
+    const updated = {
+      ...registration,
+      verificationAttempts: (registration.verificationAttempts || 0) + 1,
+      updatedAt: new Date().toISOString(),
+      paymentVerified: verified,
+      transactionReference: registration.transactionReference || transactionReference,
+      verifiedAmount,
+      verifiedRecipient,
+      verifiedDate,
+      verifiedAt: verified ? new Date().toISOString() : null,
+    };
+
+    if (verified) {
+      updated.status = 'payment_verified';
+    } else {
+      updated.status = 'verification_failed';
+    }
+
+    return registrationRequestRepository.update(id, updated);
+  }
+
   async deleteRegistration(id) {
     const registration = await registrationRequestRepository.getById(id);
     if (!registration) {

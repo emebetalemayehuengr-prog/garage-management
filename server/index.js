@@ -938,6 +938,16 @@ app.post(
   })
 );
 
+app.post(
+  '/api/v1/registrations/:id/verify-payment',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const registration = await registrationService.verifyPayment(Number(req.params.id));
+    res.json(registration);
+  })
+);
+
 app.delete(
   '/api/v1/registrations/:id',
   authenticateToken,
