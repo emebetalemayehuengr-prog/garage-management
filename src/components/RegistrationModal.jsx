@@ -3,6 +3,7 @@ import { api } from '../utils/api';
 import { formatETB } from '../utils/format';
 import { X, Mail, Shield, AlertTriangle, Loader2 } from 'lucide-react';
 import TelebirrPaymentInstructions from './TelebirrPaymentInstructions';
+import ReceiptParser from './ReceiptParser';
 
 const RegistrationModal = ({ isOpen, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -201,16 +202,21 @@ const RegistrationModal = ({ isOpen, onClose, onSuccess }) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Payment Receipt Link or SMS (optional)</label>
-                  <input
-                    type="text"
-                    value={formData.receiptLink}
-                    onChange={(e) => handleChange('receiptLink', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                    placeholder="Paste Telebirr receipt URL or SMS confirmation..."
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Payment Receipt Link or SMS</label>
+                  <ReceiptParser
+                    initialValue={formData.receiptLink}
+                    onReceiptParsed={(parsed) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        receiptLink: parsed.receiptUrl || parsed.transactionReference || '',
+                      }));
+                      if (!parsed.receiptUrl) {
+                        setError('Receipt parsed from SMS. Our team will verify against the official Ethio Telecom service.');
+                      }
+                    }}
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    You can paste your Telebirr transaction receipt URL or SMS confirmation here. This will be verified by our team.
+                    Paste your Telebirr receipt URL (transactioninfo.ethiotelecom.et/receipt/...) or SMS confirmation. Receipts are verified against the official Ethio Telecom receipt service before approval.
                   </p>
                 </div>
 
