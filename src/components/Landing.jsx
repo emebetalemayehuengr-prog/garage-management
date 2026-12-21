@@ -67,7 +67,7 @@ const faqs = [
   },
 ];
 
-const Landing = ({ onSignIn }) => {
+const Landing = ({ onSignIn, onRegister }) => {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Nav */}
@@ -116,6 +116,15 @@ const Landing = ({ onSignIn }) => {
                   Get started free
                   <ArrowRight className="w-5 h-5" />
                 </button>
+                {onRegister && (
+                  <button
+                    onClick={onRegister}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-8 py-4 rounded-xl transition border border-slate-200 shadow-sm min-h-[48px]"
+                  >
+                    Create account
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                )}
               </div>
 
               <ul className="mt-8 flex flex-col gap-3 text-sm text-slate-600">

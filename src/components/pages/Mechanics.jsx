@@ -47,12 +47,14 @@ const Mechanics = () => {
     specialization: '',
     status: 'available',
     photo: null,
+    maxConcurrentJobs: 3,
   });
   const [editFormData, setEditFormData] = useState({
     name: '',
     specialization: '',
     status: 'available',
     photo: null,
+    maxConcurrentJobs: 3,
   });
   const [previewUrl, setPreviewUrl] = useState(null);
   const [editPreviewUrl, setEditPreviewUrl] = useState(null);
@@ -90,6 +92,7 @@ const Mechanics = () => {
       specialization: mechanic.specialization,
       status: mechanic.status,
       photo: mechanic.photo || null,
+      maxConcurrentJobs: mechanic.maxConcurrentJobs || 3,
     });
     setEditPreviewUrl(mechanic.photo || null);
   };
@@ -226,6 +229,23 @@ const Mechanics = () => {
               </select>
             </div>
             <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Max Concurrent Jobs
+              </label>
+              <select
+                value={formData.maxConcurrentJobs}
+                onChange={(e) => setFormData({ ...formData, maxConcurrentJobs: parseInt(e.target.value) })}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              >
+                <option value="1">1 job</option>
+                <option value="2">2 jobs</option>
+                <option value="3">3 jobs</option>
+                <option value="5">5 jobs</option>
+                <option value="10">10 jobs</option>
+                <option value="-1">Unlimited</option>
+              </select>
+            </div>
+            <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Photo</label>
               <div className="flex items-center space-x-2">
                 <button
@@ -344,6 +364,23 @@ const Mechanics = () => {
               </select>
             </div>
             <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Max Concurrent Jobs
+              </label>
+              <select
+                value={editFormData.maxConcurrentJobs}
+                onChange={(e) => setEditFormData({ ...editFormData, maxConcurrentJobs: parseInt(e.target.value) })}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              >
+                <option value="1">1 job</option>
+                <option value="2">2 jobs</option>
+                <option value="3">3 jobs</option>
+                <option value="5">5 jobs</option>
+                <option value="10">10 jobs</option>
+                <option value="-1">Unlimited</option>
+              </select>
+            </div>
+            <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Photo</label>
               <div className="flex items-center space-x-2">
                 <button
@@ -447,6 +484,9 @@ const Mechanics = () => {
               </p>
               <p>
                 <strong>Specialization:</strong> {mechanic.specialization}
+              </p>
+              <p>
+                <strong>Load:</strong> {mechanic.currentJobCount || 0}/{mechanic.maxConcurrentJobs || 3} jobs
               </p>
             </div>
             <div className="flex space-x-2">

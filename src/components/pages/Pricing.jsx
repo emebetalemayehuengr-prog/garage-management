@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useGarage } from '../../context/GarageContext';
 import { api } from '../../utils/api';
 import { formatETB } from '../../utils/format';
 import { Shield, Users, ClipboardList, Car, Package, Phone, Mail, Rocket, Check, Crown } from 'lucide-react';
@@ -26,18 +25,17 @@ const getFeatureIcon = (feature) => {
 };
 
 const Pricing = () => {
-  const { currentUser } = useGarage();
-const [plans, setPlans] = useState([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState(null);
-const [modalOpen, setModalOpen] = useState(false);
-const [selectedPlan, setSelectedPlan] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState(null);
 
   useEffect(() => {
     const loadPlans = async () => {
       try {
         const data = await api.get('/subscription-plans');
-        setPlans(data);
+        setPlans(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(err.message || 'Failed to load plans');
       } finally {
@@ -47,6 +45,14 @@ const [selectedPlan, setSelectedPlan] = useState(null);
 
     loadPlans();
   }, []);
+
+  const safePrice = (price) => {
+    try {
+      return price != null ? formatETB(price) : 'ETB 0.00';
+    } catch {
+      return 'ETB 0.00';
+    }
+  };
 
   const handleSelectPlan = (plan) => {
     setSelectedPlan(plan);
@@ -118,7 +124,7 @@ const [selectedPlan, setSelectedPlan] = useState(null);
                     <h3 className="text-xl font-bold text-gray-900">{plan.name}</h3>
                     <p className="text-gray-500 text-sm mt-1">{plan.description}</p>
                     <div className="mt-4 flex items-baseline gap-1">
-                      <span className="text-3xl font-extrabold text-gray-900">{formatETB(plan.price)}</span>
+                      <span className="text-3xl font-extrabold text-gray-900">{safePrice(plan.price)}</span>
                       <span className="text-gray-500">/month</span>
                     </div>
                   </div>

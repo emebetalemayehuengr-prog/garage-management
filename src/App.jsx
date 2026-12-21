@@ -4,20 +4,35 @@ import { useAuthStore } from './stores/authStore';
 import Dashboard from './components/Dashboard';
 import Login from './components/Login';
 import Landing from './components/Landing';
+import RegistrationModal from './components/RegistrationModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const AppContent = () => {
   const { currentUser, logout } = useAuthStore();
   const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
 
   if (currentUser) {
     return <Dashboard currentUser={currentUser} onLogout={logout} />;
   }
 
-  return showLogin ? (
-    <Login onBack={() => setShowLogin(false)} />
-  ) : (
-    <Landing onSignIn={() => setShowLogin(true)} />
+  return (
+    <>
+      {showRegister ? (
+        <RegistrationModal
+          isOpen={showRegister}
+          onClose={() => setShowRegister(false)}
+          onSuccess={() => {
+            setShowRegister(false);
+            setShowLogin(true);
+          }}
+        />
+      ) : showLogin ? (
+        <Login onBack={() => setShowLogin(false)} />
+      ) : (
+        <Landing onSignIn={() => setShowLogin(true)} onRegister={() => setShowRegister(true)} />
+      )}
+    </>
   );
 };
 

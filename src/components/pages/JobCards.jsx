@@ -345,12 +345,19 @@ const JobCards = () => {
                         >
                           <option value="">Assign Mechanic</option>
                           {mechanics
-                            .filter((m) => m.status === 'available')
-                            .map((mech) => (
-                              <option key={mech.id} value={mech.id}>
-                                {mech.name} ({mech.specialization})
-                              </option>
-                            ))}
+                            .filter(
+                              (m) =>
+                                (m.currentJobCount || 0) <
+                                (m.maxConcurrentJobs || 3)
+                            )
+                            .map((mech) => {
+                              const load = `${mech.currentJobCount || 0}/${mech.maxConcurrentJobs || 3}`;
+                              return (
+                                <option key={mech.id} value={mech.id}>
+                                  {mech.name} ({mech.specialization}) - {load} jobs
+                                </option>
+                              );
+                            })}
                         </select>
                       )}
 

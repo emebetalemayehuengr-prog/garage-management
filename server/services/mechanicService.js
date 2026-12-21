@@ -62,6 +62,13 @@ export class MechanicService {
     return mechanics.filter((m) => m.status === 'available');
   }
 
+  async getMechanicsWithCapacity() {
+    const mechanics = db.getAll('mechanics');
+    return mechanics.filter(
+      (m) => (m.currentJobCount || 0) < (m.maxConcurrentJobs || 3)
+    );
+  }
+
   async getMechanicsByOwner(ownerId) {
     const mechanics = db.getAll('mechanics');
     return mechanics.filter((m) => m.ownerId === ownerId);

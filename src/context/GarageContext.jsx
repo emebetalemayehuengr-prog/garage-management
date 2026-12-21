@@ -16,7 +16,6 @@ export const useGarage = () => {
     createInvoice: async (invoice) => useGarageStore.getState().addInvoice(invoice),
     assignMechanic: async (jobCardId, mechanicId) => {
       await useGarageStore.getState().updateJobCard(jobCardId, { mechanicId, status: 'assigned' });
-      await useGarageStore.getState().updateMechanic(mechanicId, { status: 'busy' });
     },
     releaseMechanic: async (mechanicId) => {
       await useGarageStore.getState().updateMechanic(mechanicId, { status: 'available' });

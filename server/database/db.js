@@ -178,6 +178,8 @@ async function migrateData(source) {
         photo: '',
         ownerId: user.ownerId,
         userId: user.id,
+        maxConcurrentJobs: 3,
+        currentJobCount: 0,
         createdAt: new Date().toISOString(),
       };
       migrated.mechanics.push(mechanic);
@@ -185,6 +187,17 @@ async function migrateData(source) {
     }
     if (mechanic && user.mechanicId !== mechanic.id) {
       user.mechanicId = mechanic.id;
+      changed = true;
+    }
+  }
+
+  for (const mechanic of migrated.mechanics) {
+    if (mechanic.maxConcurrentJobs === undefined) {
+      mechanic.maxConcurrentJobs = 3;
+      changed = true;
+    }
+    if (mechanic.currentJobCount === undefined) {
+      mechanic.currentJobCount = 0;
       changed = true;
     }
   }
