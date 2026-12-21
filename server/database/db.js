@@ -55,7 +55,7 @@ const defaultData = {
       id: 1,
       name: 'Basic',
       description: 'Perfect for small garages getting started',
-      price: 500,
+      price: 0,
       currency: 'ETB',
       duration: 'monthly',
       features: ['Up to 5 job cards', 'Up to 10 customers', 'Basic invoicing', 'Email support'],
