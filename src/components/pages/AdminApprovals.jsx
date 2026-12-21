@@ -265,7 +265,7 @@ const AdminApprovals = () => {
                     {reg.planName}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {reg.planPrice != null ? `ETB ${reg.planPrice}` / month : '—'}
+                    {reg.planPrice != null ? `ETB ${reg.planPrice} / month` : '—'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[reg.status] || 'bg-gray-100 text-gray-700'}`}>
