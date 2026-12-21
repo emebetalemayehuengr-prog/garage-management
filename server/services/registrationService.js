@@ -102,6 +102,12 @@ export class RegistrationService {
     if (status === 'approved') {
       updated.approvedAt = new Date().toISOString();
       updated.accountCreated = true;
+
+      if (!registration.accountCreated) {
+        const provisioned = await this.provisionCustomerAccount(registration);
+        updated.customerUserId = provisioned.userId;
+        updated.customerUsername = provisioned.username;
+      }
     }
 
     if (status === 'rejected') {
@@ -199,6 +205,51 @@ export class RegistrationService {
     }
 
     return registrationRequestRepository.update(id, updated);
+  }
+
+  async provisionCustomerAccount(registration) {
+    const allUsers = db.getAll('users');
+
+    // Generate a base username from email or organization name
+    const baseName = (registration.email || registration.organizationName || 'customer')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 12);
+    let username = baseName || 'customer';
+    let counter = 1;
+    while (allUsers.find((u) => u.username === username)) {
+      username = `${baseName}${counter}`;
+      counter += 1;
+    }
+
+    // Generate a temporary password
+    const password = Math.random().toString(36).slice(-10) + 'A1!';
+
+    const newUser = await db.create('users', {
+      username,
+      password,
+      role: 'customer',
+      name: registration.fullName,
+      email: registration.email,
+      phone: registration.phoneNumber,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    });
+
+    // Record in email outbox so credentials can be delivered
+    await db.create('email_outbox', {
+      to: registration.email,
+      subject: 'Your Garage Management Account Credentials',
+      body: `Hello ${registration.fullName},\n\nYour subscription to "${registration.planName}" has been approved.\n\nLogin credentials:\nUsername: ${username}\nPassword: ${password}\n\nPlease change your password after first login.\n\nThank you,`,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    });
+
+    return {
+      userId: newUser.id,
+      username,
+      password,
+    };
   }
 
   async deleteRegistration(id) {
