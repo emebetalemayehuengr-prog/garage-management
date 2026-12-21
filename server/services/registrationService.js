@@ -139,6 +139,40 @@ export class RegistrationService {
     return registrationRequestRepository.update(id, updated);
   }
 
+  async changePlan(id, newPlanId) {
+    const registration = await registrationRequestRepository.getById(id);
+    if (!registration) {
+      throw new NotFoundError('Registration not found');
+    }
+
+    const plan = await subscriptionPlanRepository.getById(Number(newPlanId));
+    if (!plan || !plan.isActive) {
+      throw new NotFoundError('Invalid or inactive subscription plan');
+    }
+
+    if (Number(registration.planId) === Number(newPlanId)) {
+      throw new ValidationError('Already subscribed to this plan');
+    }
+
+    const updated = {
+      ...registration,
+      planId: Number(newPlanId),
+      planName: plan.name,
+      planPrice: plan.price,
+      status: 'pending_verification',
+      paymentVerified: false,
+      verificationAttempts: 0,
+      receiptLink: '',
+      transactionReference: null,
+      updatedAt: new Date().toISOString(),
+      upgradedAt: new Date().toISOString(),
+      previousPlanId: registration.planId,
+      previousPlanName: registration.planName,
+    };
+
+    return registrationRequestRepository.update(id, updated);
+  }
+
   async verifyPayment(id) {
     const registration = await registrationRequestRepository.getById(id);
     if (!registration) {

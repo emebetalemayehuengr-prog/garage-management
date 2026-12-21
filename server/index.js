@@ -20,7 +20,7 @@ import {
   requireOwnerOrAdminOrMechanicOrFinance,
 } from './middleware/auth.js';
 import { validate, sanitizeInput } from './middleware/validation.js';
-import { errorHandler, notFoundHandler, asyncHandler } from './middleware/errorHandler.js';
+import { errorHandler, notFoundHandler, asyncHandler, ValidationError } from './middleware/errorHandler.js';
 import {
   authService,
   customerService,
@@ -945,6 +945,23 @@ app.post(
   requireOwnerOrAdmin,
   asyncHandler(async (req, res) => {
     const registration = await registrationService.verifyPayment(Number(req.params.id));
+    res.json(registration);
+  })
+);
+
+app.put(
+  '/api/v1/registrations/:id/plan',
+  authenticateToken,
+  requireOwnerOrAdmin,
+  asyncHandler(async (req, res) => {
+    const { planId } = req.body;
+    if (!planId) {
+      throw new ValidationError('planId is required');
+    }
+    const registration = await registrationService.changePlan(
+      Number(req.params.id),
+      planId
+    );
     res.json(registration);
   })
 );
